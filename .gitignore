@@ -7,3 +7,5 @@ video_response.json
 tokens.json
 tokens_backup.json
 __pycache__/
+youtube_cache.json
+results.json
