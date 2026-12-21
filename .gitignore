@@ -6,6 +6,7 @@ video_response.json
 .obsidian/
 tokens.json
 tokens_backup.json
+youtube_tokens.json
 __pycache__/
 youtube_cache.json
 results.json
