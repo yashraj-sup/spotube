@@ -11,6 +11,7 @@ from dotenv import load_dotenv
 load_dotenv()
 url2="https://www.googleapis.com/youtube/v3/videos"
 api_key=os.getenv("youtube_api_key",None)
+VERBOSE=os.getenv("SPOTUBE_VERBOSE","0")=="1"
 if not api_key:
     print("check youtube_api_key in .env file",)
     sys.exit()
@@ -150,7 +151,8 @@ def gives_winner(candidates,spotify_track):
             best_total=total
             best_candidate=candidate
             best_rank=rank
-        print(candidate["title"],total,rank)
+        if VERBOSE:
+            print(candidate["title"],total,rank)
     return best_candidate, best_total
 def search(spotify_track_title,artist):
     url="https://www.googleapis.com/youtube/v3/search"
@@ -163,8 +165,11 @@ def search(spotify_track_title,artist):
         "key":api_key,
     }
     response=requests.get(url,params=params3_dict)
-    print(response.status_code)
+    if VERBOSE:
+        print(response.status_code)
     if response.status_code!=200:
+        if VERBOSE:
+            print(response.text)
         return None
     return response.json()
 #calling=search("BumbleBee","Bambee")
@@ -185,8 +190,11 @@ def get_duration(response):
         "key":api_key,
         }   
     video_response=requests.get(url2,params=params2_dict)
-    print(video_response.status_code)
+    if VERBOSE:
+        print(video_response.status_code)
     if video_response.status_code!=200:
+        if VERBOSE:
+            print(video_response.text)
         return None
     return video_response.json()
 #with open("search_bumblebee.json", "r", encoding="utf-8") as search_file:
