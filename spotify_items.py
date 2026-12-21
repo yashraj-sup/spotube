@@ -17,6 +17,19 @@ def get_playlist_items(playlist_id,headers):
         params=None
     return items
 
+def get_playlist_info(playlist_id, headers):
+    url = "https://api.spotify.com/v1/playlists/" + playlist_id
+    response = requests.get(url, headers=headers, params={"fields": "name,description"})
+    if response.status_code != 200:
+        print(response.status_code, response.text)
+        sys.exit()
+    data = response.json()
+    return {
+        "name": data.get("name", ""),
+        "description": data.get("description", "") or "",
+    }
+
+
 def build_spotify_tracks(items):
     tracks=[]
     skipped=0

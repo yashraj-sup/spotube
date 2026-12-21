@@ -1,6 +1,8 @@
 from spotify_token import get_access_token
-from spotify_items import get_playlist_items, build_spotify_tracks
+from spotify_items import get_playlist_info, get_playlist_items, build_spotify_tracks
 from explore import search, get_duration, build_candidates, gives_winner, clean
+from youtube_auth import get_youtube_credentials
+from youtube_playlist import create_playlist_from_results
 import json
 import sys
 import os
@@ -12,6 +14,13 @@ def playlist_id_from_input(value):
     if "/playlist/" in value:
         value=value.split("/playlist/")[1]
     return value.split("?")[0].strip()
+
+def parse_args(arguments):
+    create_playlist="--create-youtube-playlist" in arguments
+    remaining=[argument for argument in arguments if argument!="--create-youtube-playlist"]
+    if not remaining:
+        return None, False
+    return playlist_id_from_input(remaining[0]), create_playlist
 
 def load_cache():
     if os.path.exists(CACHE_FILE):
@@ -40,11 +49,14 @@ def get_candidate(track,cache):
     return candidates2, True
 
 if __name__=="__main__":
-    if len(sys.argv)<2:
-        print("usage: python spotify_convert.py <spotify_playlist_id_or_url>")
+    playlist_id,create_youtube_playlist=parse_args(sys.argv[1:])
+    if playlist_id is None:
+        print("usage: python spotify_convert.py [--create-youtube-playlist] <spotify_playlist_id_or_url>")
         sys.exit(1)
-    playlist_id=playlist_id_from_input(sys.argv[1])
     headers_dict={"Authorization": "Bearer " + get_access_token()}
+    playlist_info=None
+    if create_youtube_playlist:
+        playlist_info=get_playlist_info(playlist_id,headers_dict)
     calling_get_playlist_items=get_playlist_items(playlist_id,headers_dict)
     tracks=build_spotify_tracks(calling_get_playlist_items)
     cache=load_cache()
@@ -73,6 +85,13 @@ if __name__=="__main__":
     print("matched", matched, "/", len(results))
     for item in results:
         print(item["spotify_title"], "->",  item["winner_title"], "|", item["score"], "|", item["status"])
+    if create_youtube_playlist:
+        credentials=get_youtube_credentials()
+        if credentials is None:
+            sys.exit(1)
+        title=playlist_info["name"] or playlist_id
+        description=playlist_info["description"] or "Converted from Spotify playlist " + playlist_id
+        create_playlist_from_results(credentials,results,title,description)
     
 
 
